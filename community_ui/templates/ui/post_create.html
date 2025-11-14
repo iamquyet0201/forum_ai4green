@@ -1,0 +1,10 @@
+{% extends "ui/base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Tạo bài mới</h1>
+<form method="post" enctype="multipart/form-data" class="bg-white p-5 rounded-xl shadow border space-y-3">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p class="text-sm text-slate-500">Gợi ý: sau khi giao diện chạy ổn, mình sẽ nâng cấp form để nhập “vật liệu & bước”.</p>
+  <button class="px-3 py-1 rounded bg-emerald-600 text-white">Đăng bài</button>
+</form>
+{% endblock %}

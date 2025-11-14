@@ -1,0 +1,142 @@
+{% extends "ui/base.html" %}
+{% block title %}Trang chủ — AI 4 Green{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+
+  <!-- Sidebar: Tags -->
+  <aside class="md:col-span-1 space-y-4">
+    <div class="bg-white p-4 rounded-2xl border card">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold">Chủ đề (Tags)</h3>
+        {% if active_tag %}
+          <a href="{% url 'ui:home' %}" class="text-xs underline text-emerald-700">Bỏ lọc</a>
+        {% endif %}
+      </div>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {% for t in tags %}
+          <a href="{% url 'ui:tag' t.slug %}"
+             class="text-xs px-2 py-1 rounded-full border transition
+                    {% if active_tag and active_tag.id == t.id %}bg-emerald-600 text-white border-emerald-600{% else %}hover:bg-emerald-50{% endif %}">
+            #{{ t.name }}
+          </a>
+        {% empty %}
+          <p class="text-sm text-slate-500">Chưa có tag</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl border card">
+      <h3 class="font-semibold mb-2">Mẹo đăng bài</h3>
+      <ul class="text-sm list-disc pl-5 space-y-1 text-slate-600">
+        <li>Hướng dẫn nên có <b>6–8 bước</b>.</li>
+        <li>Chỉ dùng <b>vật liệu tái chế</b> (chai, nắp, bìa, ống hút, que đè lưỡi...).</li>
+        <li>Viết mô tả ngắn gọn, dễ hiểu.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Main: Posts -->
+  <section class="md:col-span-3 space-y-4">
+
+    <!-- Toolbar: count + ordering + search echo -->
+    <div class="bg-white p-3 rounded-2xl border card flex items-center justify-between gap-3">
+      <div class="text-sm text-slate-600">
+        {% if posts.paginator %}
+          {{ posts.paginator.count }} bài
+        {% else %}
+          {{ posts|length }} bài
+        {% endif %}
+        {% if q %} · Kết quả cho <b>"{{ q }}"</b>{% endif %}
+        {% if active_tag %} · Tag: <span class="font-medium">#{{ active_tag.name }}</span>{% endif %}
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        {% with base='?q='|add:q %}
+          <a href="{{ base }}&ord=-created_at"
+             class="px-2 py-1 rounded border {% if ordering == '-created_at' or not ordering %}bg-slate-100{% endif %}">
+             Mới nhất
+          </a>
+          <a href="{{ base }}&ord=-likes_count"
+             class="px-2 py-1 rounded border {% if ordering == '-likes_count' %}bg-slate-100{% endif %}">
+             Nhiều lượt thích
+          </a>
+        {% endwith %}
+      </div>
+    </div>
+
+    {% for p in posts %}
+      <article class="bg-white p-4 rounded-2xl border card hover:shadow-lg transition">
+        <div class="flex items-start gap-4">
+          {% if p.cover %}
+            <img src="{{ p.cover.url }}" alt="cover" class="w-32 h-32 object-cover rounded-xl" />
+          {% else %}
+            <div class="w-32 h-32 grid place-content-center bg-slate-100 rounded-xl text-3xl">🧩</div>
+          {% endif %}
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <a href="{% url 'ui:post_detail' p.id %}" class="text-lg font-semibold hover:text-emerald-700">{{ p.title }}</a>
+              {% if p.remix_of %}
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">Remix</span>
+              {% endif %}
+            </div>
+
+            <p class="text-xs text-slate-500">
+              bởi
+              <a href="{% url 'ui:profile_detail' p.author.username %}" class="underline hover:text-emerald-700">{{ p.author.username }}</a>
+              · {{ p.created_at|timesince }} trước
+            </p>
+
+            <p class="mt-2 line-clamp-2 text-sm">{{ p.description }}</p>
+
+            <div class="mt-2 text-[11px] flex flex-wrap gap-2">
+              {% for t in p.tags.all %}
+                <a href="{% url 'ui:tag' t.slug %}" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">#{{ t.name }}</a>
+              {% endfor %}
+            </div>
+
+            <div class="mt-3 text-sm text-slate-600">
+              ❤️ {{ p.likes_count }} · 💬 {{ p.comments_count }}
+            </div>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="p-8 text-center bg-white rounded-2xl border card">
+        <p class="text-slate-600">Chưa có bài nào.</p>
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'ui:post_create' %}" class="inline-block mt-3 px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">
+            + Đăng bài đầu tiên
+          </a>
+        {% else %}
+          <a href="{% url 'ui:login' %}" class="inline-block mt-3 px-4 py-2 rounded-xl border hover:bg-gray-50">Đăng nhập để đăng bài</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <!-- Pagination (tự ẩn nếu không dùng Paginator) -->
+    {% if posts.has_other_pages %}
+      <nav class="flex items-center justify-center gap-2 pt-2">
+        {% if posts.has_previous %}
+          <a class="px-3 py-1.5 rounded border" href="?page={{ posts.previous_page_number }}&q={{ q }}&ord={{ ordering }}">← Trước</a>
+        {% endif %}
+        <span class="px-3 py-1.5 rounded border bg-slate-50 text-sm">
+          Trang {{ posts.number }}/{{ posts.paginator.num_pages }}
+        </span>
+        {% if posts.has_next %}
+          <a class="px-3 py-1.5 rounded border" href="?page={{ posts.next_page_number }}&q={{ q }}&ord={{ ordering }}">Sau →</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+    <!-- Nút đăng nhập/đăng ký khi chưa đăng nhập -->
+    {% if not user.is_authenticated %}
+      <div class="mt-6 flex gap-3">
+        <a href="{% url 'ui:login' %}" class="px-4 py-2 rounded-xl border hover:bg-gray-50">Đăng nhập</a>
+        <a href="{% url 'ui:signup' %}" class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Đăng ký</a>
+      </div>
+    {% endif %}
+
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "ui/base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Sửa hồ sơ</h1>
+<form method="post" enctype="multipart/form-data" class="bg-white p-5 rounded-2xl shadow border space-y-4 max-w-2xl">
+  {% csrf_token %}
+  <div class="flex items-start gap-4">
+    {% if request.user.profile.avatar %}
+      <img src="{{ request.user.profile.avatar.url }}" class="w-24 h-24 object-cover rounded-full border" />
+    {% else %}
+      <div class="w-24 h-24 rounded-full grid place-content-center bg-slate-100 border text-2xl">
+        {{ request.user.username|first|upper }}
+      </div>
+    {% endif %}
+
+    <div class="flex-1">
+      <label class="block">
+        <span class="font-medium">Ảnh đại diện</span>
+        {{ aform.avatar }}
+      </label>
+
+      <label class="block mt-3">
+        <span class="font-medium">Giới thiệu</span>
+        {{ pform.bio }}
+      </label>
+    </div>
+  </div>
+
+  <div class="flex gap-3">
+    <button class="px-4 py-2 rounded bg-emerald-600 text-white">Lưu thay đổi</button>
+    <a href="/me/" class="px-4 py-2 rounded border">Huỷ</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "ui/base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Đăng nhập</h1>
+<form method="post" class="bg-white p-5 rounded-xl shadow border space-y-3 max-w-md">
+  {% csrf_token %}
+  <label class="block">
+    <span>Tên đăng nhập</span>
+    <input name="username" class="border rounded w-full px-3 py-2" required />
+  </label>
+  <label class="block">
+    <span>Mật khẩu</span>
+    <input type="password" name="password" class="border rounded w-full px-3 py-2" required />
+  </label>
+  <button class="px-3 py-1 rounded bg-emerald-600 text-white">Đăng nhập</button>
+</form>
+{% endblock %}

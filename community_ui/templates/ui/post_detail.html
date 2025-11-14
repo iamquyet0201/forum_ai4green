@@ -1,0 +1,158 @@
+{% extends "ui/base.html" %}
+{% block title %}{{ post.title }} — AI 4 Green{% endblock %}
+
+{# --- Nếu bạn có dùng thẻ share (OG/Twitter), KHÔNG gọi hàm trong template. Tạo URL tuyệt đối thủ công. --- #}
+{% block head_extra %}
+  {% if post.cover %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.cover.url }}">
+  {% elif post.image %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.image.url }}">
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <article class="md:col-span-2 card p-4">
+    <h1 class="text-2xl font-bold">{{ post.title }}</h1>
+    <div class="text-sm text-gray-500 mt-1">
+      bởi <a href="{% url 'ui:profile_detail' post.author.username %}" class="hover:underline">@{{ post.author.username }}</a>
+      • {{ post.created_at|date:"d/m/Y H:i" }}
+    </div>
+
+    {% if post.cover %}
+      <img src="{{ post.cover.url }}" alt="" class="w-full rounded-xl border mt-4">
+    {% elif post.image %}
+      <img src="{{ post.image.url }}" alt="" class="w-full rounded-xl border mt-4">
+    {% endif %}
+
+    {% if post.description %}
+      <p class="mt-4">{{ post.description|linebreaksbr }}</p>
+    {% endif %}
+
+    <div class="mt-4 flex items-center gap-2 flex-wrap">
+      {% for t in post.tags.all %}
+        <a class="tag" href="{% url 'ui:tag' t.slug %}">#{{ t.name }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="mt-4 flex items-center gap-4">
+      <button class="like-btn btn-outline" data-post="{{ post.id }}">
+        ❤️ <span class="like-count">{{ post.likes_count|default:0 }}</span>
+      </button>
+      <span class="text-sm text-gray-500">
+        💬 <span id="c-count">{{ post.comments_count|default:0 }}</span>
+      </span>
+
+      {# Ví dụ nút Copy link chia sẻ (không gọi build_absolute_uri) #}
+      <button id="copy-link" class="link">Sao chép liên kết</button>
+      <input id="share-url" type="text" class="sr-only" value="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    </div>
+
+    <hr class="my-6">
+
+    <h3 class="font-semibold">Bình luận</h3>
+    <div id="comments" class="space-y-3 mt-3">
+      {% for c in post.comments.all %}
+        <div class="p-3 rounded-xl bg-gray-50 border">
+          <div class="text-sm text-gray-500">@{{ c.author.username }} • {{ c.created_at|date:"d/m/Y H:i" }}</div>
+          <div>{{ c.text|linebreaksbr }}</div>
+        </div>
+      {% empty %}
+        <div class="text-sm text-gray-500">Chưa có bình luận.</div>
+      {% endfor %}
+    </div>
+
+    {% if request.user.is_authenticated %}
+      <form id="comment-form" class="mt-4">
+        {% csrf_token %}
+        {{ cform.text }}
+        <button class="btn mt-2">Gửi bình luận</button>
+      </form>
+    {% else %}
+      <div class="mt-4 text-sm">
+        Hãy <a class="underline" href="{% url 'ui:login' %}">đăng nhập</a> để bình luận.
+      </div>
+    {% endif %}
+  </article>
+
+  <!-- Sidebar -->
+  <aside class="card p-4">
+    <h3 class="font-semibold">Vật liệu</h3>
+    <ul class="list-disc pl-5 mt-2 text-sm">
+      {% for m in post.materials %}
+        <li>{{ m.name }} × {{ m.qty }}</li>
+      {% empty %}
+        <li>—</li>
+      {% endfor %}
+    </ul>
+
+    <h3 class="font-semibold mt-4">Các bước</h3>
+    <ol class="list-decimal pl-5 mt-2 text-sm space-y-1">
+      {% for s in post.steps %}
+        <li>{{ s }}</li>
+      {% empty %}
+        <li>—</li>
+      {% endfor %}
+    </ol>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// --- CSRF helper ---
+function getCookie(name){
+  const m=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');
+  return m?m.pop():'';
+}
+
+// --- LIKE (AJAX) ---
+document.addEventListener('click', async (e)=>{
+  const b=e.target.closest('.like-btn');
+  if(!b) return;
+  const id=b.dataset.post;
+  const res=await fetch(`/posts/${id}/like/`,{
+    method:'POST',
+    headers:{'X-CSRFToken':getCookie('csrftoken')}
+  });
+  const data=await res.json();
+  if(!data.ok){ alert(data.msg||'Lỗi like'); return; }
+  b.querySelector('.like-count').textContent=data.count;
+});
+
+// --- COMMENT (AJAX) ---
+const form=document.getElementById('comment-form');
+if(form){
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const fd=new FormData(form);
+    const res=await fetch(window.location.pathname+'comment/',{
+      method:'POST',
+      headers:{'X-CSRFToken':getCookie('csrftoken')},
+      body:fd
+    });
+    const data=await res.json();
+    if(data.ok){
+      const wrap=document.getElementById('comments');
+      const div=document.createElement('div');
+      div.className='p-3 rounded-xl bg-gray-50 border';
+      div.innerHTML=`<div class="text-sm text-gray-500">@${data.comment.author} • ${data.comment.created_at}</div><div>${data.comment.text}</div>`;
+      wrap.prepend(div);
+      document.getElementById('c-count').textContent=data.comments_count;
+      form.reset();
+    }else{
+      alert('Lỗi bình luận');
+    }
+  });
+}
+
+// --- Copy link chia sẻ (không dùng build_absolute_uri trong template) ---
+document.getElementById('copy-link')?.addEventListener('click', ()=>{
+  const inp=document.getElementById('share-url');
+  inp.type='text';
+  inp.select(); document.execCommand('copy');
+  inp.type='hidden';
+  alert('Đã sao chép liên kết bài viết!');
+});
+</script>
+{% endblock %}

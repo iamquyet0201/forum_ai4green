@@ -1,0 +1,174 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}AI 4 Green Community{% endblock %}</title>
+
+  <!-- Font + Tailwind -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Your site CSS (merged) -->
+  <style>
+    html { font-size: clamp(14px, 2.5vw, 16px); scroll-behavior: smooth; }
+    body, h1, h2, h3, h4, h5, h6, .section-title, p, a, li, input, button {
+      font-family: 'Baloo 2', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
+    }
+    input, button, a { cursor: pointer; }
+
+    /* Cards / container */
+    .container { max-width: 1280px; padding: 0 clamp(0.5rem, 1.5vw, 0.75rem); margin: 0 auto; }
+    .card { transition: transform 0.3s cubic-bezier(0.25,0.46,0.45,0.94), box-shadow 0.3s cubic-bezier(0.25,0.46,0.45,0.94); }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+
+    /* ==================== HERO ==================== */
+    .hero-section { height: 100vh; display:flex; align-items:center; justify-content:center; text-align:center; position:relative; padding:2.5rem 1rem; overflow:hidden; }
+    .hero-video { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:10; filter: url(#sharpen) contrast(1.05) saturate(1.03); -webkit-filter: contrast(1.05) saturate(1.03); -webkit-transform: translateZ(0); transform: translateZ(0); }
+    .hero-section .overlay { position:absolute; inset:0; background:rgba(0,0,0,0.5); z-index:20; }
+    .hero-section h1 { font-size:4rem; font-weight:700; color:#fff; text-shadow:2px 2px 4px rgba(0,0,0,0.3), 0 0 10px rgba(255,255,255,0.5); }
+    .hero-section p { font-size:1.1rem; color:#fff; text-shadow:0 2px 4px rgba(0,0,0,0.2); max-width:95%; margin:1rem auto 1.5rem; }
+    .hero-section a { font-size:0.95rem; padding:1rem 1.75rem; }
+    .ripple { position:relative; overflow:hidden; }
+    .ripple::after { content:''; position:absolute; inset:0; border-radius:50%; background:rgba(0,0,0,0.05); transform:scale(0); animation:rippleEffect 0.6s ease-out forwards; pointer-events:none; }
+    @keyframes rippleEffect { to { transform:scale(3.5); opacity:0; } }
+    .animate-zoomIn { animation: zoomIn 1.5s cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+    @keyframes zoomIn { from { opacity:0; transform:scale(0.7) translateY(30px); } to { opacity:1; transform:scale(1) translateY(0); } }
+
+    /* ==================== INTRO ==================== */
+    #intro-achievement-section { background: linear-gradient(135deg, #f7fafc, #eefcf6); padding: clamp(2.5rem, 6vw, 3.5rem) clamp(0.5rem, 1.5vw, 0.75rem); position:relative; overflow:hidden; }
+    #intro-achievement-section::before { content:''; position:absolute; inset:-30% -50% auto -50%; height:60%; background: linear-gradient(180deg, rgba(22,163,74,0.08), transparent); transform: skewY(-3deg); }
+    .intro-grid { display:grid; grid-template-columns:1.25fr 1fr; gap: clamp(1rem, 3vw, 1.5rem); align-items:center; }
+    .media-card { position:relative; border-radius: clamp(10px, 2.5vw, 12px); overflow:hidden; box-shadow:0 12px 24px rgba(0,0,0,0.08); background:#000; }
+    .media-img { width:100%; height:100%; object-fit:cover; display:block; }
+    .metrics { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(1rem, 3vw, 1.5rem); margin-top: clamp(1.5rem, 4vw, 2rem); text-align:center; }
+    .metric-num { font-size: clamp(1.4rem, 4.5vw, 2.2rem); font-weight: 800; color: #16a34a; }
+    .metric-title { font-weight:800; color:#111827; margin-top:0.25rem; font-size: clamp(0.9rem, 2.2vw, 1rem); }
+    .metric-desc { color:#6b7280; font-size: clamp(0.8rem, 1.8vw, 0.9rem); }
+
+    /* ===== Partners ===== */
+    .partner-wrap { background: rgba(255,255,255,0.88); border:1px solid rgba(34,197,94,0.1); border-radius: clamp(8px, 2vw, 10px); box-shadow:0 6px 20px rgba(0,0,0,0.06); padding: clamp(0.5rem, 1.5vw, 0.75rem) clamp(1rem, 2.5vw, 1.5rem); position:relative; }
+    .partner-viewport { width:100%; margin:0 auto; overflow:hidden; position:relative; }
+    .partner-track { display:flex; align-items:center; gap: clamp(0.75rem, 2vw, 1rem); width:max-content; animation: slideLeft 15s linear infinite; will-change: transform; }
+    @keyframes slideLeft { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+    .partner-wrap:hover .partner-track { animation-play-state: paused; }
+    .partner-item { flex:0 0 auto; width: clamp(90px, 16vw, 110px); height: clamp(45px, 8vw, 55px); display:grid; place-items:center; position:relative; border-radius:8px; background:#fff; border:1px solid rgba(0,0,0,0.03); transition: transform 0.3s, box-shadow 0.3s; }
+    .partner-item:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+    .partner-logo { max-width:100%; max-height: clamp(28px, 6vw, 34px); object-fit:contain; }
+    .tooltip { position:absolute; bottom: calc(100% + 6px); left:50%; transform: translateX(-50%); background:#16a34a; color:#fff; font-size: clamp(0.7rem, 1.8vw, 0.8rem); padding:0.3rem 0.5rem; border-radius:0.3rem; box-shadow:0 4px 12px rgba(0,0,0,0.15); opacity:0; visibility:hidden; transition: opacity 0.2s, visibility 0.2s; }
+    .partner-item:hover .tooltip { opacity:1; visibility:visible; }
+
+    /* ==================== GOALS ==================== */
+    #goals-section { --goals-bg: url('https://i.postimg.cc/nLyty4dT/Gemini-Generated-Image-lztfn5lztfn5lztf.png'); --bg-shift: -120px; position:relative; background:#f7fafc; padding: clamp(2rem, 5vw, 3rem) clamp(0.5rem, 1.5vw, 0.75rem); overflow:hidden; }
+    #goals-section::before { content:""; position:absolute; left:0; right:0; bottom:0; top: var(--bg-shift); background-image: var(--goals-bg); background-size: cover; background-position: center top; z-index:0; }
+    #goals-section::after { content:""; position:absolute; inset:0; background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.75) 18%, rgba(255,255,255,0.40) 40%, rgba(255,255,255,0) 70%); z-index:0; }
+    .goals-grid { max-width:1280px; margin:0 auto; padding:0 clamp(0.5rem, 1.5vw, 0.75rem); display:grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1rem, 3vw, 1.5rem); align-items:start; position:relative; z-index:1; }
+    .benefit { display:flex; gap:10px; align-items:flex-start; background:#fff; border-radius: clamp(8px, 2vw, 10px); padding: clamp(8px, 2vw, 10px); box-shadow: 0 8px 16px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.04); }
+    .benefit + .benefit { margin-top: clamp(8px, 2vw, 10px); }
+
+    /* ==================== CTA ==================== */
+    section.py-20.bg-green-600.text-white { background: linear-gradient(135deg, #22c55e, #15803d); padding: clamp(2.5rem, 6vw, 3.5rem) clamp(0.5rem, 1.5vw, 0.75rem); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    section.py-20.bg-green-600.text-white h1 { font-size: clamp(1.8rem, 6vw, 3.5rem); font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    section.py-20.bg-green-600.text-white p { font-size: clamp(0.8rem, 2.2vw, 0.95rem); max-width: 95%; }
+
+    /* ==================== FOOTER ==================== */
+    footer { background: linear-gradient(180deg, #1f2937, #111827); padding: clamp(2rem, 5vw, 3rem) clamp(0.5rem, 1.5vw, 0.75rem); }
+    footer .logo { font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight:700; color:#fff; margin-bottom:1rem; display:inline-block; }
+    footer h3 { font-size: clamp(0.9rem, 2.2vw, 1rem); font-weight:700; color:#fff; margin-bottom:0.75rem; }
+    footer p, footer a:not(.social-icon) { font-size: clamp(0.75rem, 1.8vw, 0.85rem); color:#d1d5db; transition: color .2s, transform .2s; }
+    footer a:not(.social-icon):hover { color:#22c55e; transform: translateX(4px); }
+    footer .social-icons { display:flex; gap: clamp(0.75rem, 2vw, 1rem); margin-top:0.75rem; }
+    footer .social-icon { font-size: clamp(1.1rem, 2.5vw, 1.25rem); color:#d1d5db; transition: color .2s, transform .2s; }
+    footer .social-icon:hover { color:#22c55e; transform: scale(1.2); }
+
+    /* reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-video, .partner-track, .card, section.py-20.bg-green-600.text-white a,
+      footer a:not(.social-icon), footer .social-icon { transition: none; }
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col">
+  <!-- HEADER -->
+  <header class="w-full border-b bg-white">
+    <div class="max-w-6xl mx-auto flex items-center justify-between p-3">
+      <a href="{% url 'ui:home' %}" class="font-bold text-xl">AI 4 Green</a>
+
+      <nav class="flex items-center gap-3">
+        {% if user.is_authenticated %}
+          <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200">
+            <span class="text-sm">🍃</span>
+            <span class="font-semibold">{{ request.user.profile.leaf_coins|default:0 }}</span>
+          </div>
+          <a href="{% url 'ui:post_create' %}" class="px-3 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+            Đăng bài
+          </a>
+          <a href="{% url 'ui:profile_detail' user.username %}" class="px-3 py-1 rounded-lg hover:bg-gray-100">
+            Hồ sơ
+          </a>
+          <a href="{% url 'ui:logout' %}" class="px-3 py-1 rounded-lg bg-gray-800 text-white hover:bg-gray-900">
+            Đăng xuất
+          </a>
+        {% else %}
+          <a href="{% url 'ui:login' %}" class="px-3 py-1 rounded-lg hover:bg-gray-100">
+            Đăng nhập
+          </a>
+          <a href="{% url 'ui:signup' %}" class="px-3 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+            Đăng ký
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Flash messages -->
+  <div class="container">
+    {% for m in messages %}
+      <div class="mt-3 p-3 rounded-lg border bg-emerald-50 text-slate-800 shadow">{{ m }}</div>
+    {% endfor %}
+  </div>
+
+  <!-- Main -->
+  <main class="container py-6 flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container grid md:grid-cols-3 gap-6 text-white">
+      <div>
+        <span class="logo">AI 4 Green</span>
+        <p class="text-gray-300">Cộng đồng học sinh & giáo viên làm đồ tái chế.</p>
+        <div class="social-icons">
+          <a class="social-icon" href="#">🌐</a>
+          <a class="social-icon" href="#">🐦</a>
+          <a class="social-icon" href="#">📺</a>
+        </div>
+      </div>
+      <div>
+        <h3>Liên kết</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="{% url 'ui:home' %}">Trang chủ</a>
+          <a href="{% url 'ui:post_create' %}">Đăng bài</a>
+          <a href="{% url 'ui:profile_me' %}">Trang của tôi</a>
+          <a href="{% url 'ui:login' %}">Đăng nhập</a>
+        </div>
+      </div>
+      <div>
+        <h3>Tìm kiếm</h3>
+        <form action="{% url 'ui:home' %}" method="get" class="flex">
+          <input name="q" value="{{ q|default:'' }}" class="border rounded-l px-3 py-2 w-full" placeholder="Tìm bài / ý tưởng..." />
+          <button class="px-3 py-2 rounded-r bg-emerald-600">Tìm</button>
+        </form>
+      </div>
+    </div>
+    <div class="container copyright mt-6 text-center text-gray-400">© {{ 'now'|date:'Y' }} AI 4 Green</div>
+  </footer>
+
+  {% block extra_body %}{% endblock %}
+</body>
+</html>
